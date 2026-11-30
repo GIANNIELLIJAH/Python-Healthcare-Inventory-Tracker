@@ -17,13 +17,13 @@
 > would you check it?
 
 1. Assumption 1
-   - **Question:** _TODO_
-   - **Assumption:** _TODO_
-   - **Risk:** _TODO_
+   - **Question:** What are these materials being used for? Does the stock count towards what is already in the clinic?
+   - **Assumption:** These are going by bulk.
+   - **Risk:** If not, there will be an overload of materials (too many materials).
 2. Assumption 2
-   - **Question:** _TODO_
-   - **Assumption:** _TODO_
-   - **Risk:** _TODO_
+   - **Question:** Are there any missing variables in the dataset that was given?
+   - **Assumption:** This data will be stored in the clinic and will be used to improve the stock of these items.
+   - **Risk:** If there are missing variables this will leave error for the variables that are needed.
 
 ## The 3+ edge cases you found and handled
 
@@ -33,9 +33,9 @@
 > `data/SOURCE.md` for the full list of edge-case types. You need at
 > least 3 different types.
 
-1. _TODO_
-2. _TODO_
-3. _TODO_
+1. If there are misspelling in the datasets IE: There are 2 A's in "ADD" ("AADD")
+2. each section is required to have the same amount of rows in each column if one over extends or has more than the other and can be given as an except value.
+3. 
 
 ## Function scope
 

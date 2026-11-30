@@ -12,25 +12,21 @@ Before your final push you'll rename this folder to analysis/.
 import json
 
 
-class YourInventoryItem:
+class HealthcareMaterials:
     """
-    TODO: rename this class to something that fits your scenario, and
-    write a real docstring. What does one of these represent? At minimum
-    you'll need a name and a quantity. Add what your stakeholder asked
-    for, not more and not less.
+    TODO: Making my own parameters for the low stock healthcare materials.
     """
 
-    def __init__(self):
-        # TODO: add your own parameters (self, plus each attribute you're
-        # tracking) and store each one as self.whatever = whatever.
-        pass
+    def __init__(self, name, quantity, category, categoryname, ):
+        """storing the parameters and making quantites for the attributes."""
+        self.name = name
+        self.quantity = quantity
+        self.category = category
+        self.categoryname = categoryname
 
     def is_low_stock(self):
-        """TODO: write your own docstring."""
-        # TODO: return True or False. Your stakeholder didn't say what
-        # "low" means, so decide, and write down the assumption in
-        # REFLECTION.md's "Assumptions" section.
-        pass
+        """Return True when this material's quantity is 5 or less."""
+        return self.quantity <= 5
 
 
 def read_batch_file(filepath):
@@ -41,28 +37,107 @@ def read_batch_file(filepath):
     ones you write below: what the function does, what it takes, and what
     it returns.
     """
-    # TODO: implement
-    pass
+    with open(filepath, "r", encoding="utf-8") as batch_file:
+        return batch_file.readlines()
 
 
 def validate_line(line):
-    """TODO: write your own docstring. What makes an ADD, REMOVE, or
-    SEARCH line valid? What do you return for a valid line, and what for
-    an invalid one?"""
-    # TODO: implement. One choice worth making on purpose: a quantity can
-    # be present but not a number ("five"). Wrap int(quantity) in a
-    # try/except ValueError. That asks Python "did this work?" instead
-    # of trying to predict every way it could fail.
-    pass
+    """Parse a comma-separated ADD, REMOVE, or SEARCH transaction.
+
+    ADD lines contain a name, positive quantity, category, and category
+    name; REMOVE lines contain a name and positive quantity; SEARCH lines
+    contain only a name. Return the parsed transaction as a dictionary,
+    or None when the line is blank, malformed, or has an invalid quantity.
+    """
+    if not isinstance(line, str) or not line.strip():
+        return None
+
+    fields = [field.strip() for field in line.split(",")]
+    action = fields[0].upper()
+
+    if action == "SEARCH":
+        if len(fields) != 2 or not fields[1]:
+            return None
+        return {"action": action, "name": fields[1]}
+
+    if action == "REMOVE":
+        if len(fields) != 3 or not fields[1]:
+            return None
+        try:
+            quantity = int(fields[2])
+        except ValueError:
+            return None
+        if quantity <= 0:
+            return None
+        return {"action": action, "name": fields[1], "quantity": quantity}
+
+    if action == "ADD":
+        if len(fields) != 5 or not fields[1] or not fields[3] or not fields[4]:
+            return None
+        try:
+            quantity = int(fields[2])
+        except ValueError:
+            return None
+        if quantity <= 0:
+            return None
+        return {
+            "action": action,
+            "name": fields[1],
+            "quantity": quantity,
+            "category": fields[3],
+            "categoryname": fields[4],
+        }
+
+    return None
 
 
 def process_transactions(lines):
-    """TODO: write your own docstring."""
-    # TODO: implement. Loop over the lines, apply each valid one to your
-    # collection of items, and print a specific message for each line
-    # you skip. Return the collection at the end. The full inventory
-    # printout is print_summary's job, not this function's.
-    pass
+    """Process valid inventory transactions and return the resulting item list.
+
+    ADD transactions create or increase an item, REMOVE transactions decrease
+    an existing item, and SEARCH transactions look for an item by name. Invalid
+    lines are reported and ignored.
+    """
+    items = []
+
+    for line in lines:
+        transaction = validate_line(line)
+        if transaction is None:
+            print(f"Skipping invalid line: {line.strip() if isinstance(line, str) else line}")
+            continue
+
+        action = transaction["action"]
+        name = transaction["name"]
+
+        if action == "ADD":
+            item = find_item(items, name)
+            if item is None:
+                items.append(HealthcareMaterials(
+                    name,
+                    transaction["quantity"],
+                    transaction["category"],
+                    transaction["categoryname"],
+                ))
+            else:
+                item.quantity += transaction["quantity"]
+
+        elif action == "REMOVE":
+            item = find_item(items, name)
+            if item is None:
+                print(f"Cannot remove {name}: item not found")
+            elif item.quantity < transaction["quantity"]:
+                print(f"Cannot remove {transaction['quantity']} {name}: only {item.quantity} in stock")
+            else:
+                item.quantity -= transaction["quantity"]
+
+        elif action == "SEARCH":
+            item = find_item(items, name)
+            if item is None:
+                print(f"{name} not found")
+            else:
+                print(f"Found {item.name}: quantity {item.quantity}")
+
+    return items
 
 
 def find_item(items, name):
@@ -86,7 +161,7 @@ def print_summary(items):
 
 
 # TODO: point this at the data file for the scenario you chose.
-lines = read_batch_file("data/____________.txt")
+lines = read_batch_file("data/healthcare_transactions.txt")
 items = process_transactions(lines)
 print_summary(items)
 export_to_json(items)
