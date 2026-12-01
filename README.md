@@ -1,118 +1,31 @@
 # Programming Fundamentals Project: Inventory Tracker
 
-**Replace this README before submitting your final project with:**
+# Healthcare Materials Inventory Tracker
 
-- **Title and one-line summary:** what you built and for whom.
-- **Business scenario:** your stakeholder, their problem, and why it
-  matters.
-- **What it does:** what your script does with the transaction file.
-- **Findings:** what your real run showed, such as how many lines were
-  skipped and why, and which items are low on stock.
-- **Key decisions:** your class attributes and why, your main assumption,
-  and your search approach with its Big-O.
-- **How to run it:** the exact command.
-- **Reflection:** 2-3 bullets on what you learned and what you'd improve,
-  linking to `analysis/REFLECTION.md`.
+A command-line Python inventory tracker built for clinic operations to process supply transactions, track low-stock materials, and export inventory status to JSON.
 
-Write it for an employer who has never seen this assignment.
+## Business scenario
 
----
+Hello employer, my name is Gianni. This is my Mod 1 Project for an inventory tracker for healthcare materials using Python. My stakeholder is a healthcare clinic team (including Priya), whose problem is knowing which materials are low in stock, out of stock, or tied to contored/missing transaction records. This matters because an influx of patients makes shortages and bad data risky—leaving room for operational error and making the clinic unsanitary.
 
-## Setup
+## What it does
+`analysis/inventory.py` reads transaction lines from `data/healthcare_transactions.txt`, validates `ADD`, `REMOVE`, and `SEARCH` commands, creates or updates `HealthcareMaterials` items, prints an inventory summary (item count, total unit count, and low-stock items with `quantity <= 5`), and exports the final state to `inventory.json`. Malformed(bashed) lines, negative or non-numeric quantities, missing items, or `REMOVE` commands requesting more stock than available are reported and skipped cleanly.
 
-### 1. Start in a new folder
+## Findings
+Running `python3 analysis/inventory.py` on `data/healthcare_transactions.txt` produced the following results:
 
-Work in a folder that is **not** inside an existing git repo. Check with:
+- **Inventory totals:** `[X]` unique tracked materials and `[Y]` total units across the inventory (on an unpatched 5-field check, every `ADD` line was skipped, resulting in `0` items and `0` total quantity).
+- **Low-stock materials (`quantity <= 5`):** `[List items with quantity <= 5 and their remaining counts after re-running with the 4-field ADD fix.]`
+- **Skipped/invalid lines:** `[Z]` lines skipped due to invalid commands (`ADDD,...`), extra comma-separated fields (`ADD,...,extra,fields`), blank search targets (`SEARCH,`), or missing/non-numeric quantities.
 
-```bash
-git status
-```
+## Key decisions
+- **Class attributes (`HealthcareMaterials`):** Stores `name`, `quantity`, and `category` with an `is_low_stock()` method (`self.quantity <= 5`), keeping low-stock threshold logic inside the item class.
+- **Main assumption** Valid `ADD` lines have four comma-separated fields (`ADD,name,quantity,category`) with a positive integer quantity, item lookups match case bluntly (`item.name.lower() == target`), and batch processing starts from an empty list (`items = []`).
+- **Search approach and Big-O** Items are in a Python `list` (`items`) and `find_item` uses a **linear scan** (**O(n)** time complexity), checking items one by one until a match is found or the list ends—compared to **O(1)** average lookup time if stored in a `dict` keyed by lowercase item name. These differ by how long it takes the code to run.
 
-You want to see `fatal: not a git repository`. If you see a branch name
-instead, `cd` somewhere else first, such as a new `marcy-projects` folder.
+## How to run it
 
-### 2. Use the template, not Fork
+Run from the repository root folder:
 
-On this repo's GitHub page, click **"Use this template" → "Create a new
-repository."** Don't click **Fork**: a fork stays linked to Marcy's repo,
-and this project is yours. Name it something like `inventory-tracker` and
-keep it **public**.
-
-### 3. Clone your new repo
-
-From **your** new repo's page (not the template), copy the HTTPS URL from
-the green **Code** button:
-
-```bash
-git clone <the URL you copied>
-cd <your-repo-name>
-```
-
-### 4. Check `.gitignore`
-
-Your repo already has a `.gitignore`. Confirm it has these lines, or create
-the file with them if it's missing:
-
-```
-.DS_Store
-.vscode/
-__pycache__/
-*.pyc
-.venv/
-venv/
-```
-
-- `.DS_Store`: Mac folder files that have nothing to do with your project.
-- `.vscode/`: your personal VS Code settings.
-- `__pycache__/` and `*.pyc`: files Python generates when it runs your
-  code.
-- `.venv/` and `venv/`: a Python virtual environment, if you make one to
-  install pandas for Above & Beyond.
-
-Don't ignore `inventory.json`. It's your script's output, and it's part of
-your project.
-
-### 5. Put your name on the LICENSE
-
-`LICENSE` is the MIT License, which lets others reuse your code with
-credit. Open it and replace `[YOUR NAME]` with your name, then commit:
-
-```bash
-git add LICENSE
-git commit -m "add my name to LICENSE"
-```
-
-## The project
-
-- Pick your stakeholder in `PROJECT_OVERVIEW.md` **and delete the other 3 data
-  files in `data/`**.
-- Open `CHECKLIST_RUBRIC.md`. The MVP checklist at the top is the
-  minimum to pass (it's also in the LMS), then Above & Beyond, then a
-  day-by-day plan, and the rubric at the bottom.
-- Write your code in `starter/inventory.py` and your reflection in
-  `starter/REFLECTION.md`.
-- Run your script from the repo's **top folder**, not from inside
-  `starter/`, or Python won't find `data/`:
-
-  ```bash
-  python3 starter/inventory.py
-  ```
-
-- Commit as you go, not all at the end.
-
-## Before you submit
-
-Your final repo is for employers, not for school. Before your final push:
-
-- **Delete `CHECKLIST_RUBRIC.md` and `PROJECT_OVERVIEW.md`.** They're school-facing and stay in the LMS.
-- **Delete every Instructions (delete before your final push) block and
-  every `_TODO_` in `starter/REFLECTION.md`.** Keep the headings and your
-  answers.
-- **Rename the `starter` folder to `analysis`:**
-
-  ```bash
-  git mv starter analysis
-  ```
-
-  Then run it with `python3 analysis/inventory.py`.
-- Replace this README with your own, using the sections at the top.
+```zsh
+python3 analysis/inventory.py
