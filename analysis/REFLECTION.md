@@ -36,4 +36,4 @@ To uncover more bad or unexpected inputs, I would ask: *"Here is my `validate_li
 ## One real AI prompt, checked
 
 ```text
-Can you help me tighten up my reflection section and check how my code handles edge cases in healthcare_transactions.txt?
+Hey Gemini, can you help me tighten up my reflection section and check how my code handles edge cases in healthcare_transactions.txt?
