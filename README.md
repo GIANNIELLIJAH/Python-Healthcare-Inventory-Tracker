@@ -12,10 +12,12 @@ Hello employer, my name is Gianni. This is my Mod 1 Project for an inventory tra
 `analysis/inventory.py` reads transaction lines from `data/healthcare_transactions.txt`, validates `ADD`, `REMOVE`, and `SEARCH` commands, creates or updates `HealthcareMaterials` items, prints an inventory summary (item count, total unit count, and low-stock items with `quantity <= 5`), and exports the final state to `inventory.json`. Malformed(bashed) lines, negative or non-numeric quantities, missing items, or `REMOVE` commands requesting more stock than available are reported and skipped cleanly.
 
 ## Findings
+
 Running `python3 analysis/inventory.py` on `data/healthcare_transactions.txt` produced the following results:
 
-- **Inventory totals:** `[X]` unique tracked materials and `[Y]` total units across the inventory (on an unpatched 5-field check, every `ADD` line was skipped, resulting in `0` items and `0` total quantity).
-- **Low-stock materials (`quantity <= 5`):** `[List items with quantity <= 5 and their remaining counts after re-running with the 4-field ADD fix.]`
+- **Inventory totals:** **26** unique tracked materials and **1,629** total units across the inventory.
+- **Low-stock materials (`quantity <= 5`):** **Blood Pressure Cuffs** (`Equipment`: `0`) and **Elastic Bandages** (`Wound Care`: `1`).
+- **Skipped/invalid lines:** Malformed and out-of-range lines were skipped without modifying stock—including blank lines, missing or non-integer quantities (`ADD,Gauze Pads 4x4,,Wound Care`, `ADD,Saline Solution 500mL,five,Medication`, `ADD,Medical Tape,N/A,Wound Care`), invalid commands (`ADDD,Blood Pressure Cuffs,5,Equipment`), extra fields (`ADD,Elastic Bandages,7,Wound Care,extra,fields`), missing `REMOVE` quantities (`REMOVE,Acetaminophen 500mg`), and empty search targets (`SEARCH,`), alongside guarded `REMOVE` messages for items with insufficient stock or missing items.
 - **Skipped/invalid lines:** `[Z]` lines skipped due to invalid commands (`ADDD,...`), extra comma-separated fields (`ADD,...,extra,fields`), blank search targets (`SEARCH,`), or missing/non-numeric quantities.
 
 ## Key decisions
