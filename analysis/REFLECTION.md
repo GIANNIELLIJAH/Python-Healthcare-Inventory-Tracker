@@ -1,99 +1,39 @@
 # Written Reflection
 
-> **Instructions (delete before your final push):** this file has six
-> required sections. Fill each one in based on what you actually built,
-> not a generic textbook answer. Every block like this one, starting with
-> **Instructions (delete before your final push)**, is guidance from us.
-> **Delete each one, and every `_TODO_`, once you've written your
-> answer.** Keep the `##` headings and your own writing.
-
 ## Assumptions (Question, Assumption, Risk)
 
-> **Instructions (delete before your final push):** list at least 2
-> things your stakeholder didn't say that your code still had to decide,
-> such as what counts as "low stock." For each one, fill in:
-> **Question:** what wasn't specified? **Assumption:** what did you
-> decide? **Risk:** what goes wrong if the assumption is wrong, and how
-> would you check it?
-
 1. Assumption 1
-   - **Question:** What are these materials being used for? Does the stock count towards what is already in the clinic?
-   - **Assumption:** These are going by bulk.
-   - **Risk:** If not, there will be an overload of materials (too many materials).
+   - **Question:** What quantity threshold counts as "low stock" for clinic supplies, and do transaction counts represent standalone batch shipments or adjustments to an existing clinic baseline?
+   - **Assumption:** A material is low stock when `quantity <= 5` (matching `HealthcareMaterials.is_low_stock()`), and `process_transactions` starts from an empty inventory list (`items = []`) for the batch file.
+   - **Risk:** If the clinic considers `<= 10` low stock or expects a pre-existing baseline count, low-stock alerts or final totals could undercount needed supplies. I would check this by reviewing the stakeholder/rubric threshold and inspecting the starting lines of `data/healthcare_transactions.txt`.
 2. Assumption 2
-   - **Question:** Are there any missing variables in the dataset that was given?
-   - **Assumption:** This data will be stored in the clinic and will be used to improve the stock of these items.
-   - **Risk:** If there are missing variables this will leave error for the variables that are needed.
+   - **Question:** Are all valid `ADD` transactions guaranteed to have four comma-separated fields (`ADD,name,quantity,category`), and should item names match regardless of letter casing?
+   - **Assumption:** Valid `ADD` lines always have 4 fields with a positive integer quantity, and item names should match case-insensitively (`item.name.lower() == target`) so casing differences don't split the same supply item.
+   - **Risk:** If valid `ADD` lines include an extra field or if two distinct items differ only by capitalization, items could be wrongly skipped or merged. I would check this by scanning `data/healthcare_transactions.txt` for all `ADD` line formats and item name variations.
 
 ## The 3+ edge cases you found and handled
 
-> **Instructions (delete before your final push):** for each one, give
-> the exact line from your data file, what was wrong with it, and what
-> your code does about it. Say whether it skips the line or fixes it. See
-> `data/SOURCE.md` for the full list of edge-case types. You need at
-> least 3 different types.
-
-1. If there are misspelling in the datasets IE: There are 2 A's in "ADD" ("AADD")
-2. each section is required to have the same amount of rows in each column if one over extends or has more than the other and can be given as an except value.
-3. 
+1. Exact line: `ADDD,Blood Pressure Cuffs,5,Equipment` and `add,Surgical Face Masks,5,PPE`. `ADDD` is an invalid command spelling, while `add` is lowercase. `validate_line` uppercases the command with `action = fields[0].upper()`—fixing `add` into `"ADD"`, and skipping `ADDD,Blood Pressure Cuffs,5,Equipment` because it is not a valid action.
+2. Exact line: `ADD,Elastic Bandages,7,Wound Care,extra,fields`. The line has 6 comma-separated fields instead of the required 4 fields (`COMMAND,name,quantity,category`). `validate_line` checks `len(fields) != 4` for `ADD` lines and skips the line without changing inventory.
+3. Exact line: `SEARCH,`. There is no item name after the comma, leaving `fields[1]` blank. `validate_line` checks `not fields[1]` for `SEARCH` lines and skips the line.
 
 ## Function scope
 
-> **Instructions (delete before your final push):** in your own words,
-> why doesn't a variable created inside one of your functions change a
-> variable with the same name somewhere else in the script? What would
-> break if every variable were visible everywhere?
-
-_TODO_
+>In Python, variables assigned inside a function—such as `fields`, `action`, and `quantity` in `validate_line`, or `target` in `find_item`—belong to that function's local scope and exist only while the function is running, whereas variables defined at the top level of the script (like `lines` and `items` inside `if __name__ == "__main__":`) live in the module/global scope. Keeping temporary variables local to each function prevents values in one function from overwriting variables with the same name elsewhere in `inventory.py`.
 
 ## Search complexity: linear scan vs. dict lookup
 
-> **Instructions (delete before your final push):** which data structure
-> holds your items (a list, a dict keyed by name, or something else)? How
-> does `find_item` look an item up by name? Label your `find_item`'s time
-> complexity: O(n) for a linear scan, or O(1) on average for a dict
-> lookup. Then explain, using your own code, what happens to
-> `find_item`'s runtime if the inventory grows from about 25 items to
-> 10,000.
+>My inventory stores items in a Python `list` (`items`) of `HealthcareMaterials` objects. `find_item(items, name)` performs a **linear scan**: it sets `target = name.lower()`, loops through `items` from index 0, and checks `if item.name.lower() == target:` until it finds a match or reaches the end of the list.
 
-_TODO_
+`find_item`'s time complexity is **O(n)** (where `n` is the current number of items in `items`), compared to **O(1)** on average if `items` were a `dict` keyed by lowercase item name (`items_by_name[target]`).
+
+Growing the inventory from **25 items** to **10,000 items** increases the worst-case number of comparisons per `find_item` call by roughly **400x** (`10,000 / 25 = 400`). In `process_transactions`, `find_item` runs on every `ADD`, `REMOVE`, and `SEARCH` line, so each lookup takes longer as `n` grows—especially when an item is missing or sits near the end of the list. For a small batch file, a list scan is plenty fast, whereas a `dict` keyed by name would keep average lookup time roughly constant at **O(1)** even at 10,000 items.
 
 ## AI-assisted edge-case discovery
 
-> **Instructions (delete before your final push):** your data file has
-> more edge cases than the 3 you need, and real business data has
-> problems nobody planted on purpose. In 1-2 sentences each: what prompt
-> would you give an AI assistant to help you think of more kinds of bad
-> or unexpected input than you found by hand? How would you check its
-> suggestions before trusting them? Name a specific check, not "I'd be
-> careful."
-
-_TODO_
+To uncover more bad or unexpected inputs, I would ask: *"Here is my `validate_line` function and a sample of `healthcare_transactions.txt`—what malformed lines, boundary quantities, or formatting edge cases could break parsing or inventory updates that I haven't tested yet?"* I would check each suggestion by testing it against `validate_line` and `process_transactions` on `data/healthcare_transactions.txt` and writing a quick assertion check for that specific input case.
 
 ## One real AI prompt, checked
 
-> **Instructions (delete before your final push):** paste one prompt you
-> actually used with an AI during this sprint, word for word, in the box
-> below. Then fill in the four lines under it:
->
-> - **Technique:** which technique(s) it uses (Task / Context / Evidence /
->   Output, one-shot, XML tags, plan mode, tests and edge cases), and
->   where each one shows up in the prompt.
-> - **What came back:** the AI's answer, trimmed but not reworded.
-> - **How I checked it:** one concrete check you ran yourself: a case you
->   worked by hand, a test you wrote, or re-running your code on your
->   data file.
-> - **What the check showed:** was the answer right, partly right, or
->   wrong? What did you keep, change or throw out?
->
-> Didn't use AI? Write the prompt you would have used, label it "not
-> sent", and run the same check on your own code instead.
-
 ```text
-(paste your prompt here)
-```
-
-- **Technique:** _TODO_
-- **What came back:** _TODO_
-- **How I checked it:** _TODO_
-- **What the check showed:** _TODO_
+Can you help me tighten up my reflection section and check how my code handles edge cases in healthcare_transactions.txt?

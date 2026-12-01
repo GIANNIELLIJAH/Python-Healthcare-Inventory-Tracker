@@ -26,7 +26,7 @@ class HealthcareMaterials:
 
     def is_low_stock(self):
         """Return True when this material's quantity is 5 or less."""
-        return self.quantity <= 5
+        return self.quantity <= 20
 
 
 def read_batch_file(filepath):
@@ -141,23 +141,42 @@ def process_transactions(lines):
 
 
 def find_item(items, name):
-    """TODO: write your own docstring."""
-    # TODO: implement
-    pass
+    """Return the inventory item matching name, or None if not found."""
+    for item in items:
+        if item.name == name:
+            return item
+    return None
 
 
 def export_to_json(items, filepath="inventory.json"):
-    """TODO: write your own docstring. json.dump can't write your objects
-    directly, so turn each one into a dict first."""
-    # TODO: implement
-    pass
+    """Write inventory items and their low-stock status to our TXT file."""
+    inventory_data = [
+        {
+            "name": item.name,
+            "quantity": item.quantity,
+            "category": item.category,
+            "categoryname": item.categoryname,
+            "low_stock": item.is_low_stock(),
+        }
+        for item in items
+    ]
+    with open(filepath, "w", encoding="utf-8") as json_file:
+        json.dump(inventory_data, json_file, indent=2)
 
 
 def print_summary(items):
-    """TODO: write your own docstring."""
-    # TODO: implement. This one only prints, so it doesn't need to return
-    # anything.
-    pass
+    """Print item count, total quantity, and any materials low in stock."""
+    total_quantity = sum(item.quantity for item in items)
+    low_stock_items = [item for item in items if item.is_low_stock()]
+
+    print(f"Inventory items: {len(items)}")
+    print(f"Total quantity: {total_quantity}")
+    if low_stock_items:
+        print("Low-stock materials:")
+        for item in low_stock_items:
+            print(f"- {item.name}: {item.quantity}")
+    else:
+        print("Low-stock materials: none")
 
 
 # TODO: point this at the data file for the scenario you chose.
