@@ -31,7 +31,7 @@ Growing the inventory from **25 items** to **10,000 items** increases the worst-
 
 ## AI-assisted edge-case discovery
 
-To know more bad or unexpected inputs, I would ask: *"Here is my `validate_line` function and a sample of `healthcare_transactions.txt`—what lines, boundary quantities, or formatting edge cases could break parsing or inventory updates that I haven't tested yet?"* I would check each suggestion by testing it against `validate_line` in VS Code and `process_transactions` on `data/healthcare_transactions.txt` and writing a quick assertion check for that specific input case.
+To know more bad or unexpected inputs, I would ask: *"Here is my `validate_line` function and a sample of `healthcare_transactions.txt`—what lines, quantities, or edge cases could stop parsing or inventory updates that I haven't tested yet?"* I would check each suggestion by testing it against `validate_line` in VS Code and `process_transactions` on `data/healthcare_transactions.txt` and writing a quick assertion check for that specific input case.
 
 ## One real AI prompt, checked
 
